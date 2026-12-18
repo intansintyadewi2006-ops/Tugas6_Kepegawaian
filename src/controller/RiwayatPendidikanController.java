@@ -34,6 +34,23 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
         }
     }
 
+    private void setStringAtauNull(PreparedStatement ps, int index, String value) throws SQLException {
+        if (value == null || value.trim().isEmpty()) {
+            ps.setNull(index, Types.VARCHAR);
+        } else {
+            ps.setString(index, value.trim());
+        }
+    }
+
+    private Integer ambilTahun(ResultSet rs, String column) throws SQLException {
+        Object val = rs.getObject(column);
+        if (val == null) return null;
+        String s = val.toString().trim();
+        if (s.isEmpty()) return null;
+        int tahun = s.length() >= 4 ? Integer.parseInt(s.substring(0, 4)) : Integer.parseInt(s);
+        return tahun == 0 ? null : tahun;
+    }
+
     @Override
     public boolean tambah(RiwayatPendidikan riwayat) {
         String sql = "INSERT INTO riwayat_pendidikan (id_pegawai, id_jenjang, nama_institusi, jurusan, tahun_masuk, tahun_lulus) "
@@ -46,7 +63,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
             ps.setInt(1, riwayat.getIdPegawai());
             ps.setInt(2, riwayat.getIdJenjang());
             ps.setString(3, riwayat.getNamaInstitusi());
-            ps.setString(4, riwayat.getJurusan());
+            setStringAtauNull(ps, 4, riwayat.getJurusan());
 
             if (riwayat.getTahunMasuk() != null) {
                 ps.setInt(5, riwayat.getTahunMasuk());
@@ -73,7 +90,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
     @Override
     public boolean ubah(RiwayatPendidikan riwayat) {
         String sql = "UPDATE riwayat_pendidikan SET id_pegawai = ?, id_jenjang = ?, nama_institusi = ?, "
-                   + "jurusan = ?, tahun_masuk = ?, tahun_lulus = ? WHERE id = ?";
+                   + "jurusan = ?, tahun_masuk = ?, tahun_lulus = ? WHERE id_riwayat = ?";
         Connection conn = null;
         PreparedStatement ps = null;
         try {
@@ -82,7 +99,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
             ps.setInt(1, riwayat.getIdPegawai());
             ps.setInt(2, riwayat.getIdJenjang());
             ps.setString(3, riwayat.getNamaInstitusi());
-            ps.setString(4, riwayat.getJurusan());
+            setStringAtauNull(ps, 4, riwayat.getJurusan());
 
             if (riwayat.getTahunMasuk() != null) {
                 ps.setInt(5, riwayat.getTahunMasuk());
@@ -109,7 +126,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
 
     @Override
     public boolean hapus(int idRiwayat) {
-        String sql = "DELETE FROM riwayat_pendidikan WHERE id = ?";
+        String sql = "DELETE FROM riwayat_pendidikan WHERE id_riwayat = ?";
         Connection conn = null;
         PreparedStatement ps = null;
         try {
@@ -131,8 +148,8 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
         List<RiwayatPendidikan> list = new ArrayList<>();
         String sql = "SELECT rp.*, p.nip, p.nama AS nama_pegawai, jp.nama_jenjang "
                    + "FROM riwayat_pendidikan rp "
-                   + "JOIN pegawai p ON rp.id_pegawai = p.id "
-                   + "JOIN jenjang_pendidikan jp ON rp.id_jenjang = jp.id "
+                   + "JOIN pegawai p ON rp.id_pegawai = p.id_pegawai "
+                   + "JOIN jenjang_pendidikan jp ON rp.id_jenjang = jp.id_jenjang "
                    + "WHERE rp.id_pegawai = ? "
                    + "ORDER BY jp.urutan ASC, rp.tahun_masuk ASC";
         Connection conn = null;
@@ -160,8 +177,8 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
         List<RiwayatPendidikan> list = new ArrayList<>();
         String sql = "SELECT rp.*, p.nip, p.nama AS nama_pegawai, jp.nama_jenjang "
                    + "FROM riwayat_pendidikan rp "
-                   + "JOIN pegawai p ON rp.id_pegawai = p.id "
-                   + "JOIN jenjang_pendidikan jp ON rp.id_jenjang = jp.id "
+                   + "JOIN pegawai p ON rp.id_pegawai = p.id_pegawai "
+                   + "JOIN jenjang_pendidikan jp ON rp.id_jenjang = jp.id_jenjang "
                    + "WHERE p.nip LIKE ? OR p.nama LIKE ? OR rp.nama_institusi LIKE ? "
                    + "ORDER BY p.nama ASC, jp.urutan ASC";
         Connection conn = null;
@@ -190,7 +207,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
     @Override
     public List<Pegawai> loadPegawai() {
         List<Pegawai> list = new ArrayList<>();
-        String sql = "SELECT id, nip, nama FROM pegawai ORDER BY nama ASC";
+        String sql = "SELECT id_pegawai, nip, nama FROM pegawai ORDER BY nama ASC";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -200,7 +217,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
             rs = ps.executeQuery();
             while (rs.next()) {
                 Pegawai p = new Pegawai();
-                p.setId(rs.getInt("id"));
+                p.setId(rs.getInt("id_pegawai"));
                 p.setNip(rs.getString("nip"));
                 p.setNama(rs.getString("nama"));
                 list.add(p);
@@ -217,7 +234,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
     @Override
     public List<JenjangPendidikan> loadJenjang() {
         List<JenjangPendidikan> list = new ArrayList<>();
-        String sql = "SELECT id, nama_jenjang, urutan FROM jenjang_pendidikan ORDER BY urutan ASC";
+        String sql = "SELECT id_jenjang, nama_jenjang, urutan FROM jenjang_pendidikan ORDER BY urutan ASC";
         Connection conn = null;
         PreparedStatement ps = null;
         ResultSet rs = null;
@@ -227,7 +244,7 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
             rs = ps.executeQuery();
             while (rs.next()) {
                 list.add(new JenjangPendidikan(
-                        rs.getInt("id"),
+                        rs.getInt("id_jenjang"),
                         rs.getString("nama_jenjang"),
                         rs.getInt("urutan")
                 ));
@@ -243,18 +260,13 @@ public class RiwayatPendidikanController implements RiwayatPendidikanInterface {
 
     private RiwayatPendidikan mapResultSetToRiwayat(ResultSet rs) throws SQLException {
         RiwayatPendidikan r = new RiwayatPendidikan();
-        r.setId(rs.getInt("id"));
+        r.setId(rs.getInt("id_riwayat"));
         r.setIdPegawai(rs.getInt("id_pegawai"));
         r.setIdJenjang(rs.getInt("id_jenjang"));
         r.setNamaInstitusi(rs.getString("nama_institusi"));
         r.setJurusan(rs.getString("jurusan"));
-
-        int tm = rs.getInt("tahun_masuk");
-        r.setTahunMasuk(rs.wasNull() ? null : tm);
-
-        int tl = rs.getInt("tahun_lulus");
-        r.setTahunLulus(rs.wasNull() ? null : tl);
-
+        r.setTahunMasuk(ambilTahun(rs, "tahun_masuk"));
+        r.setTahunLulus(ambilTahun(rs, "tahun_lulus"));
         r.setNipPegawai(rs.getString("nip"));
         r.setNamaPegawai(rs.getString("nama_pegawai"));
         r.setNamaJenjang(rs.getString("nama_jenjang"));

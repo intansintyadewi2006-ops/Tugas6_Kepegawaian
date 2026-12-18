@@ -3,6 +3,7 @@ package view;
 import controller.RiwayatPendidikanController;
 import interfaces.RiwayatPendidikanInterface;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -177,7 +178,7 @@ public class FormRiwayatPendidikan extends JInternalFrame {
         });
     }
 
-    private void addField(JPanel panel, GridBagConstraints gbc, int col, int row, String label, java.awt.Component comp) {
+    private void addField(JPanel panel, GridBagConstraints gbc, int col, int row, String label, Component comp) {
         gbc.gridx = col;
         gbc.gridy = row;
         gbc.weightx = 0.0;
@@ -254,6 +255,22 @@ public class FormRiwayatPendidikan extends JInternalFrame {
             return null;
         }
 
+        if (institusi.length() > 150) {
+            JOptionPane.showMessageDialog(this,
+                    "Nama institusi maksimal 150 karakter!",
+                    "Validasi Institusi", JOptionPane.WARNING_MESSAGE);
+            txtInstitusi.requestFocus();
+            return null;
+        }
+
+        if (jurusan.length() > 100) {
+            JOptionPane.showMessageDialog(this,
+                    "Jurusan / Prodi maksimal 100 karakter!",
+                    "Validasi Jurusan", JOptionPane.WARNING_MESSAGE);
+            txtJurusan.requestFocus();
+            return null;
+        }
+
         Integer tahunMasuk = null;
         Integer tahunLulus = null;
 
@@ -279,6 +296,22 @@ public class FormRiwayatPendidikan extends JInternalFrame {
                 txtTahunLulus.requestFocus();
                 return null;
             }
+        }
+
+        if (tahunMasuk != null && (tahunMasuk < 1901 || tahunMasuk > 2155)) {
+            JOptionPane.showMessageDialog(this,
+                    "Tahun masuk harus berada di antara 1901 sampai 2155!",
+                    "Validasi Tahun", JOptionPane.WARNING_MESSAGE);
+            txtTahunMasuk.requestFocus();
+            return null;
+        }
+
+        if (tahunLulus != null && (tahunLulus < 1901 || tahunLulus > 2155)) {
+            JOptionPane.showMessageDialog(this,
+                    "Tahun lulus harus berada di antara 1901 sampai 2155!",
+                    "Validasi Tahun", JOptionPane.WARNING_MESSAGE);
+            txtTahunLulus.requestFocus();
+            return null;
         }
 
         if (tahunMasuk != null && tahunLulus != null && tahunLulus < tahunMasuk) {
@@ -415,8 +448,6 @@ public class FormRiwayatPendidikan extends JInternalFrame {
             frame.setVisible(true);
         });
     }
-
-    @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 

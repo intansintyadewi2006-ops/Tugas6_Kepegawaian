@@ -3,6 +3,7 @@ package view;
 import controller.PegawaiController;
 import interfaces.PegawaiInterface;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -10,6 +11,10 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.math.BigDecimal;
+import java.sql.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.BorderFactory;
@@ -37,12 +42,15 @@ public class FormPegawai extends JInternalFrame {
 
     private JTextField txtNip;
     private JTextField txtNama;
+    private JTextField txtTglLahir;
     private JComboBox<String> cmbJenisKelamin;
     private JComboBox<Agama> cmbAgama;
-    private JTextField txtEmail;
     private JTextField txtNoHp;
-    private JTextField txtGajiPokok;
+    private JTextField txtEmail;
+    private JTextField txtAlamat;
     private JComboBox<String> cmbStatus;
+    private JTextField txtTglMasuk;
+    private JTextField txtGajiPokok;
     private JTextField txtCari;
 
     private JButton btnSimpan;
@@ -61,7 +69,7 @@ public class FormPegawai extends JInternalFrame {
         loadComboAgama();
         loadTabelPegawai(controller.tampilSemua());
         resetForm();
-        setSize(950, 600);
+        setSize(1020, 650);
     }
 
     private void initUI() {
@@ -77,26 +85,32 @@ public class FormPegawai extends JInternalFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
-        txtNip = new JTextField(20);
-        txtNama = new JTextField(20);
-        cmbJenisKelamin = new JComboBox<>(new String[]{"-- Pilih --", "Laki-laki", "Perempuan"});
+        txtNip = new JTextField(18);
+        txtNama = new JTextField(18);
+        txtTglLahir = new JTextField(18);
+        cmbJenisKelamin = new JComboBox<>(new String[]{"-- Pilih --", "L - Laki-laki", "P - Perempuan"});
         cmbAgama = new JComboBox<>();
-        txtEmail = new JTextField(20);
-        txtNoHp = new JTextField(20);
-        txtGajiPokok = new JTextField(20);
-        cmbStatus = new JComboBox<>(new String[]{"-- Pilih --", "Tetap", "Kontrak", "Aktif", "Cuti", "Nonaktif"});
+        txtNoHp = new JTextField(18);
+        txtEmail = new JTextField(18);
+        txtAlamat = new JTextField(18);
+        cmbStatus = new JComboBox<>(new String[]{"-- Pilih --", "tetap", "kontrak", "honorer"});
+        txtTglMasuk = new JTextField(18);
+        txtGajiPokok = new JTextField(18);
 
         // Kolom Kiri
         addField(formPanel, gbc, 0, 0, "NIP (18 digit) *:", txtNip);
         addField(formPanel, gbc, 0, 1, "Nama Lengkap *:", txtNama);
-        addField(formPanel, gbc, 0, 2, "Jenis Kelamin *:", cmbJenisKelamin);
-        addField(formPanel, gbc, 0, 3, "Agama *:", cmbAgama);
+        addField(formPanel, gbc, 0, 2, "Tgl Lahir (YYYY-MM-DD):", txtTglLahir);
+        addField(formPanel, gbc, 0, 3, "Jenis Kelamin *:", cmbJenisKelamin);
+        addField(formPanel, gbc, 0, 4, "Agama *:", cmbAgama);
+        addField(formPanel, gbc, 0, 5, "No. HP (maks 15 digit):", txtNoHp);
 
         // Kolom Kanan
         addField(formPanel, gbc, 2, 0, "Email:", txtEmail);
-        addField(formPanel, gbc, 2, 1, "No. HP:", txtNoHp);
-        addField(formPanel, gbc, 2, 2, "Gaji Pokok (Rp):", txtGajiPokok);
-        addField(formPanel, gbc, 2, 3, "Status Pegawai *:", cmbStatus);
+        addField(formPanel, gbc, 2, 1, "Alamat:", txtAlamat);
+        addField(formPanel, gbc, 2, 2, "Status Pegawai *:", cmbStatus);
+        addField(formPanel, gbc, 2, 3, "Tgl Masuk (YYYY-MM-DD):", txtTglMasuk);
+        addField(formPanel, gbc, 2, 4, "Gaji Pokok (Rp):", txtGajiPokok);
 
         // Panel Tombol Aksi
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
@@ -128,7 +142,7 @@ public class FormPegawai extends JInternalFrame {
         searchPanel.add(btnTampilSemua);
 
         tableModel = new DefaultTableModel(
-                new Object[]{"ID", "NIP", "Nama", "Jenis Kelamin", "Agama", "Email", "No. HP", "Gaji Pokok", "Status"}, 0) {
+                new Object[]{"ID", "NIP", "Nama", "Tgl Lahir", "JK", "Agama", "No. HP", "Email", "Alamat", "Status", "Tgl Masuk", "Gaji Pokok"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -137,7 +151,7 @@ public class FormPegawai extends JInternalFrame {
         tblPegawai = new JTable(tableModel);
         tblPegawai.setRowHeight(24);
         JScrollPane scrollPane = new JScrollPane(tblPegawai);
-        scrollPane.setPreferredSize(new Dimension(900, 260));
+        scrollPane.setPreferredSize(new Dimension(960, 260));
 
         tableContainer.add(searchPanel, BorderLayout.NORTH);
         tableContainer.add(scrollPane, BorderLayout.CENTER);
@@ -166,7 +180,7 @@ public class FormPegawai extends JInternalFrame {
         });
     }
 
-    private void addField(JPanel panel, GridBagConstraints gbc, int col, int row, String label, java.awt.Component comp) {
+    private void addField(JPanel panel, GridBagConstraints gbc, int col, int row, String label, Component comp) {
         gbc.gridx = col;
         gbc.gridy = row;
         gbc.weightx = 0.0;
@@ -193,25 +207,43 @@ public class FormPegawai extends JInternalFrame {
                 p.getId(),
                 p.getNip(),
                 p.getNama(),
+                p.getTglLahir() != null ? p.getTglLahir().toString() : "",
                 p.getJenisKelamin(),
                 p.getNamaAgama(),
-                p.getEmail(),
-                p.getNoHp(),
-                String.format("%.0f", p.getGajiPokok()),
-                p.getStatusPegawai()
+                p.getNoHp() != null ? p.getNoHp() : "",
+                p.getEmail() != null ? p.getEmail() : "",
+                p.getAlamat() != null ? p.getAlamat() : "",
+                p.getStatusPegawai(),
+                p.getTglMasuk() != null ? p.getTglMasuk().toString() : "",
+                BigDecimal.valueOf(p.getGajiPokok()).stripTrailingZeros().toPlainString()
             });
+        }
+    }
+
+    private Date parseTanggalOpsional(String teks, String namaField, JTextField field) {
+        if (teks.isEmpty()) return null;
+        try {
+            return Date.valueOf(LocalDate.parse(teks));
+        } catch (DateTimeParseException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Format " + namaField + " tidak valid! Gunakan YYYY-MM-DD (contoh: 1998-05-20).",
+                    "Validasi Tanggal", JOptionPane.WARNING_MESSAGE);
+            field.requestFocus();
+            throw e;
         }
     }
 
     private Pegawai validasiDanAmbilInput(boolean isEdit) {
         String nip = txtNip.getText().trim();
         String nama = txtNama.getText().trim();
-        String jenisKelamin = (String) cmbJenisKelamin.getSelectedItem();
+        String tglLahirStr = txtTglLahir.getText().trim();
         Agama agama = (Agama) cmbAgama.getSelectedItem();
-        String email = txtEmail.getText().trim();
         String noHp = txtNoHp.getText().trim();
-        String gajiStr = txtGajiPokok.getText().trim();
+        String email = txtEmail.getText().trim();
+        String alamat = txtAlamat.getText().trim();
         String status = (String) cmbStatus.getSelectedItem();
+        String tglMasukStr = txtTglMasuk.getText().trim();
+        String gajiStr = txtGajiPokok.getText().trim();
 
         if (nip.isEmpty() || nama.isEmpty()
                 || cmbJenisKelamin.getSelectedIndex() <= 0
@@ -240,19 +272,42 @@ public class FormPegawai extends JInternalFrame {
             return null;
         }
 
-        if (!email.isEmpty() && !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$")) {
+        if (nama.length() > 100) {
+            JOptionPane.showMessageDialog(this, "Nama maksimal 100 karakter!",
+                    "Validasi Nama", JOptionPane.WARNING_MESSAGE);
+            txtNama.requestFocus();
+            return null;
+        }
+
+        Date tglLahir;
+        Date tglMasuk;
+        try {
+            tglLahir = parseTanggalOpsional(tglLahirStr, "Tanggal Lahir", txtTglLahir);
+            tglMasuk = parseTanggalOpsional(tglMasukStr, "Tanggal Masuk", txtTglMasuk);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+
+        if (!noHp.isEmpty() && !noHp.matches("\\d{1,15}")) {
             JOptionPane.showMessageDialog(this,
-                    "Format email tidak valid! Contoh: nama@domain.com",
+                    "No. HP hanya boleh berisi angka dan maksimal 15 digit!",
+                    "Validasi No. HP", JOptionPane.WARNING_MESSAGE);
+            txtNoHp.requestFocus();
+            return null;
+        }
+
+        if (!email.isEmpty() && (email.length() > 100 || !email.matches("^[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}$"))) {
+            JOptionPane.showMessageDialog(this,
+                    "Format email tidak valid (maks 100 karakter)! Contoh: nama@domain.com",
                     "Validasi Email", JOptionPane.WARNING_MESSAGE);
             txtEmail.requestFocus();
             return null;
         }
 
-        if (!noHp.isEmpty() && !noHp.matches("\\d+")) {
-            JOptionPane.showMessageDialog(this,
-                    "No. HP hanya boleh berisi angka!",
-                    "Validasi No. HP", JOptionPane.WARNING_MESSAGE);
-            txtNoHp.requestFocus();
+        if (alamat.length() > 255) {
+            JOptionPane.showMessageDialog(this, "Alamat maksimal 255 karakter!",
+                    "Validasi Alamat", JOptionPane.WARNING_MESSAGE);
+            txtAlamat.requestFocus();
             return null;
         }
 
@@ -260,21 +315,23 @@ public class FormPegawai extends JInternalFrame {
         if (!gajiStr.isEmpty()) {
             try {
                 gajiPokok = Double.parseDouble(gajiStr);
-                if (gajiPokok < 0) {
+                if (gajiPokok < 0 || gajiPokok >= 10000000000.0) {
                     JOptionPane.showMessageDialog(this,
-                            "Gaji pokok tidak boleh bernilai negatif!",
+                            "Gaji pokok harus bernilai 0 sampai kurang dari 10.000.000.000!",
                             "Validasi Gaji", JOptionPane.WARNING_MESSAGE);
                     txtGajiPokok.requestFocus();
                     return null;
                 }
             } catch (NumberFormatException e) {
                 JOptionPane.showMessageDialog(this,
-                        "Gaji pokok harus berupa angka yang valid!",
+                        "Gaji pokok harus berupa angka yang valid (gunakan titik untuk desimal)!",
                         "Validasi Gaji", JOptionPane.WARNING_MESSAGE);
                 txtGajiPokok.requestFocus();
                 return null;
             }
         }
+
+        String jenisKelamin = cmbJenisKelamin.getSelectedIndex() == 1 ? "L" : "P";
 
         Pegawai p = new Pegawai();
         if (isEdit) {
@@ -282,12 +339,15 @@ public class FormPegawai extends JInternalFrame {
         }
         p.setNip(nip);
         p.setNama(nama);
+        p.setTglLahir(tglLahir);
         p.setJenisKelamin(jenisKelamin);
-        p.setIdAgama(agama.getId());
-        p.setEmail(email);
         p.setNoHp(noHp);
-        p.setGajiPokok(gajiPokok);
+        p.setEmail(email);
+        p.setAlamat(alamat);
+        p.setIdAgama(agama.getId());
         p.setStatusPegawai(status);
+        p.setTglMasuk(tglMasuk);
+        p.setGajiPokok(gajiPokok);
         return p;
     }
 
@@ -366,12 +426,23 @@ public class FormPegawai extends JInternalFrame {
         selectedId = p.getId();
         txtNip.setText(p.getNip());
         txtNama.setText(p.getNama());
-        cmbJenisKelamin.setSelectedItem(p.getJenisKelamin());
+        txtTglLahir.setText(p.getTglLahir() != null ? p.getTglLahir().toString() : "");
+
+        if ("L".equalsIgnoreCase(p.getJenisKelamin())) {
+            cmbJenisKelamin.setSelectedIndex(1);
+        } else if ("P".equalsIgnoreCase(p.getJenisKelamin())) {
+            cmbJenisKelamin.setSelectedIndex(2);
+        } else {
+            cmbJenisKelamin.setSelectedIndex(0);
+        }
+
         cmbAgama.setSelectedItem(new Agama(p.getIdAgama(), p.getNamaAgama()));
-        txtEmail.setText(p.getEmail() != null ? p.getEmail() : "");
         txtNoHp.setText(p.getNoHp() != null ? p.getNoHp() : "");
-        txtGajiPokok.setText(String.format("%.0f", p.getGajiPokok()));
+        txtEmail.setText(p.getEmail() != null ? p.getEmail() : "");
+        txtAlamat.setText(p.getAlamat() != null ? p.getAlamat() : "");
         cmbStatus.setSelectedItem(p.getStatusPegawai());
+        txtTglMasuk.setText(p.getTglMasuk() != null ? p.getTglMasuk().toString() : "");
+        txtGajiPokok.setText(BigDecimal.valueOf(p.getGajiPokok()).stripTrailingZeros().toPlainString());
 
         btnSimpan.setEnabled(false);
         btnUbah.setEnabled(true);
@@ -382,12 +453,15 @@ public class FormPegawai extends JInternalFrame {
         selectedId = -1;
         txtNip.setText("");
         txtNama.setText("");
+        txtTglLahir.setText("");
         cmbJenisKelamin.setSelectedIndex(0);
         if (cmbAgama.getItemCount() > 0) cmbAgama.setSelectedIndex(0);
-        txtEmail.setText("");
         txtNoHp.setText("");
-        txtGajiPokok.setText("0");
+        txtEmail.setText("");
+        txtAlamat.setText("");
         cmbStatus.setSelectedIndex(0);
+        txtTglMasuk.setText("");
+        txtGajiPokok.setText("0");
         tblPegawai.clearSelection();
 
         btnSimpan.setEnabled(true);
@@ -405,7 +479,7 @@ public class FormPegawai extends JInternalFrame {
             desktop.add(form);
             form.setVisible(true);
             frame.setContentPane(desktop);
-            frame.setSize(1020, 680);
+            frame.setSize(1080, 720);
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
         });

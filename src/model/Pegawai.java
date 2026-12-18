@@ -1,35 +1,24 @@
 package model;
 
+import java.sql.Date;
 import java.util.Objects;
 
 public class Pegawai {
     private int id;
     private String nip;
     private String nama;
+    private Date tglLahir;
     private String jenisKelamin;
-    private int idAgama;
-    private String namaAgama;
-    private String email;
     private String noHp;
-    private double gajiPokok;
+    private String email;
+    private String alamat;
+    private int idAgama;
+    private String namaAgama; // atribut bantu hasil JOIN tabel agama
     private String statusPegawai;
+    private Date tglMasuk;
+    private double gajiPokok;
 
     public Pegawai() {
-    }
-
-    public Pegawai(int id, String nip, String nama, String jenisKelamin,
-                   int idAgama, String namaAgama, String email, String noHp,
-                   double gajiPokok, String statusPegawai) {
-        this.id = id;
-        this.nip = nip;
-        this.nama = nama;
-        this.jenisKelamin = jenisKelamin;
-        this.idAgama = idAgama;
-        this.namaAgama = namaAgama;
-        this.email = email;
-        this.noHp = noHp;
-        this.gajiPokok = gajiPokok;
-        this.statusPegawai = statusPegawai;
     }
 
     public int getId() {
@@ -56,12 +45,44 @@ public class Pegawai {
         this.nama = nama;
     }
 
+    public Date getTglLahir() {
+        return tglLahir;
+    }
+
+    public void setTglLahir(Date tglLahir) {
+        this.tglLahir = tglLahir;
+    }
+
     public String getJenisKelamin() {
         return jenisKelamin;
     }
 
     public void setJenisKelamin(String jenisKelamin) {
         this.jenisKelamin = jenisKelamin;
+    }
+
+    public String getNoHp() {
+        return noHp;
+    }
+
+    public void setNoHp(String noHp) {
+        this.noHp = noHp;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getAlamat() {
+        return alamat;
+    }
+
+    public void setAlamat(String alamat) {
+        this.alamat = alamat;
     }
 
     public int getIdAgama() {
@@ -80,20 +101,20 @@ public class Pegawai {
         this.namaAgama = namaAgama;
     }
 
-    public String getEmail() {
-        return email;
+    public String getStatusPegawai() {
+        return statusPegawai;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setStatusPegawai(String statusPegawai) {
+        this.statusPegawai = statusPegawai;
     }
 
-    public String getNoHp() {
-        return noHp;
+    public Date getTglMasuk() {
+        return tglMasuk;
     }
 
-    public void setNoHp(String noHp) {
-        this.noHp = noHp;
+    public void setTglMasuk(Date tglMasuk) {
+        this.tglMasuk = tglMasuk;
     }
 
     public double getGajiPokok() {
@@ -102,14 +123,6 @@ public class Pegawai {
 
     public void setGajiPokok(double gajiPokok) {
         this.gajiPokok = gajiPokok;
-    }
-
-    public String getStatusPegawai() {
-        return statusPegawai;
-    }
-
-    public void setStatusPegawai(String statusPegawai) {
-        this.statusPegawai = statusPegawai;
     }
 
     @Override
